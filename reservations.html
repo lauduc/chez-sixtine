@@ -492,8 +492,10 @@
                     <label>Nombre de personnes / Number of people</label>
                     <select class="nb-personnes">
                         <option value="">Sélectionner / Select...</option>
-                        <option value="2">1-2 personnes (1 lit 180) / 2 people (1 bed 180cm)</option>
-                        <option value="4">3-4 personnes (1 lit 180 + 1 lit 140) / 3-4 people (1 bed 180cm + 1 bed 140cm)</option>
+                        <option value="1">1 personne (1 lit 180cm) / 1 person (1 bed 180cm)</option>
+                        <option value="2">2 personnes (1 lit 180cm) / 2 people (1 bed 180cm)</option>
+                        <option value="3">3 personnes (1 lit 180cm + 1 lit 140cm) / 3 people (1 bed 180cm + 1 bed 140cm)</option>
+                        <option value="4">4 personnes (1 lit 180cm + 1 lit 140cm) / 4 people (1 bed 180cm + 1 bed 140cm)</option>
                         <option value="5">5 personnes (+couchage suppl.) / 5 people (+extra bed)</option>
                     </select>
                 </div>
@@ -579,7 +581,8 @@
                     <label>Nombre de personnes / Number of people</label>
                     <select class="nb-personnes">
                         <option value="">Sélectionner / Select...</option>
-                        <option value="2">1-2 personnes (1 lit 180cm) / 1-2 people (1 bed 180cm)</option>
+                        <option value="1">1 personne (1 lit 180cm) / 1 person (1 bed 180cm)</option>
+                        <option value="2">2 personnes (1 lit 180cm) / 2 people (1 bed 180cm)</option>
                         <option value="3">3 personnes (+couchage suppl.) / 3 people (+extra bed)</option>
                     </select>
                 </div>
@@ -665,7 +668,8 @@
                     <label>Nombre de personnes / Number of people</label>
                     <select class="nb-personnes">
                         <option value="">Sélectionner / Select...</option>
-                        <option value="2">1-2 personnes (1 lit 160cm) / 1-2 people (1 bed 160cm)</option>
+                        <option value="1">1 personne (1 lit 160cm) / 1 person (1 bed 160cm)</option>
+                        <option value="2">2 personnes (1 lit 160cm) / 2 people (1 bed 160cm)</option>
                         <option value="3">3 personnes (+couchage suppl.) / 3 people (+extra bed)</option>
                     </select>
                 </div>
@@ -937,15 +941,19 @@
 
     const PRIX = {
         tour: {
+            1: { semaine: 85, weekend: 89 },
             2: { semaine: 85, weekend: 89 },
+            3: { semaine: 125, weekend: 129 },
             4: { semaine: 125, weekend: 129 },
             5: { couchageSupp: 30 }
         },
         drome: {
+            1: { semaine: 75, weekend: 79 },
             2: { semaine: 75, weekend: 79 },
             3: { couchageSupp: 30 }
         },
         duchesse: {
+            1: { semaine: 69, weekend: 72 },
             2: { semaine: 69, weekend: 72 },
             3: { couchageSupp: 30 }
         },

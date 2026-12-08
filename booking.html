@@ -492,8 +492,10 @@
                     <label>Number of people</label>
                     <select class="nb-personnes">
                         <option value="">Select...</option>
-                        <option value="2">1-2 people (1 bed 180cm)</option>
-                        <option value="4">3-4 people (1 bed 180cm + 1 bed 140cm)</option>
+                        <option value="1">1 person (1 bed 180cm)</option>
+                        <option value="2">2 people (1 bed 180cm)</option>
+                        <option value="3">3 people (1 bed 180cm + 1 bed 140cm)</option>
+                        <option value="4">4 people (1 bed 180cm + 1 bed 140cm)</option>
                         <option value="5">5 people (+extra bed)</option>
                     </select>
                 </div>
@@ -565,7 +567,8 @@
                     <label>Number of people</label>
                     <select class="nb-personnes">
                         <option value="">Select...</option>
-                        <option value="2">1-2 people (1 bed 180cm)</option>
+                        <option value="1">1 person (1 bed 180cm)</option>
+                        <option value="2">2 people (1 bed 180cm)</option>
                         <option value="3">3 people (+extra bed)</option>
                     </select>
                 </div>
@@ -637,7 +640,8 @@
                     <label>Number of people</label>
                     <select class="nb-personnes">
                         <option value="">Select...</option>
-                        <option value="2">1-2 people (1 bed 160cm)</option>
+                        <option value="1">1 person (1 bed 160cm)</option>
+                        <option value="2">2 people (1 bed 160cm)</option>
                         <option value="3">3 people (+extra bed)</option>
                     </select>
                 </div>
@@ -880,15 +884,19 @@
 
     const PRIX = {
         tour: {
+            1: { semaine: 85, weekend: 89 },
             2: { semaine: 85, weekend: 89 },
+            3: { semaine: 125, weekend: 129 },
             4: { semaine: 125, weekend: 129 },
             5: { couchageSupp: 30 }
         },
         drome: {
+            1: { semaine: 75, weekend: 79 },
             2: { semaine: 75, weekend: 79 },
             3: { couchageSupp: 30 }
         },
         duchesse: {
+            1: { semaine: 69, weekend: 72 },
             2: { semaine: 69, weekend: 72 },
             3: { couchageSupp: 30 }
         },
