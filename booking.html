@@ -489,6 +489,11 @@
                     </select>
                 </div>
                 
+                <div class="form-group">
+                    <label>Including children under 18</label>
+                    <input type="number" class="nb-enfants" min="0" max="4" value="0">
+                </div>
+                
                 <div class="options-extras">
                     <strong>Additional options:</strong>
                     
@@ -552,6 +557,11 @@
                     </select>
                 </div>
                 
+                <div class="form-group">
+                    <label>Including children under 18</label>
+                    <input type="number" class="nb-enfants" min="0" max="4" value="0">
+                </div>
+                
                 <div class="options-extras">
                     <strong>Additional options:</strong>
                     
@@ -613,6 +623,11 @@
                         <option value="2">1-2 people (1 bed 160cm)</option>
                         <option value="3">3 people (+extra bed)</option>
                     </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Including children under 18</label>
+                    <input type="number" class="nb-enfants" min="0" max="4" value="0">
                 </div>
                 
                 <div class="options-extras">
@@ -681,6 +696,11 @@
                         <option value="4-160-140">4 people (beds 160+140cm)</option>
                         <option value="5-160-140-120">5 people (beds 160+140+120cm)</option>
                     </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Including children under 18</label>
+                    <input type="number" class="nb-enfants" min="0" max="4" value="0">
                 </div>
                 
                 <div class="options-extras">
@@ -980,7 +1000,7 @@
             }
             
             // Calculer prix à chaque changement
-            card.querySelectorAll('.date-arrivee, .date-depart, .nb-personnes').forEach(el => {
+            card.querySelectorAll('.date-arrivee, .date-depart, .nb-personnes, .nb-enfants').forEach(el => {
                 el.addEventListener('change', () => calculatePrice(card, logement));
                 el.addEventListener('input', () => calculatePrice(card, logement));
             });
@@ -1269,10 +1289,12 @@
             details.push(`${nbNuits} night${nbNuits > 1 ? 's' : ''} + extra bed`);
         }
         
-        // Taxe de séjour
-        const taxeSejour = TAXE_SEJOUR * nbPersonnes * nbNuits;
+        // Taxe de séjour : adultes uniquement (au moins un adulte)
+        const nbEnfants = Math.max(0, parseInt(card.querySelector('.nb-enfants')?.value) || 0);
+        const nbAdultes = Math.max(1, nbPersonnes - nbEnfants);
+        const taxeSejour = TAXE_SEJOUR * nbAdultes * nbNuits;
         prixTotal += taxeSejour;
-        details.push(`Tourist tax: ${taxeSejour.toFixed(2)}€`);
+        details.push(`Tourist tax (${nbAdultes} adult${nbAdultes > 1 ? 's' : ''}): ${taxeSejour.toFixed(2)}€`);
         
         // Options
         const petitdejCheck = card.querySelector('.opt-petitdej-check');
@@ -1376,6 +1398,7 @@
             arrivee,
             depart,
             nbPersonnes: nbPersonnesSelect,
+            enfants: Math.max(0, parseInt(card.querySelector('.nb-enfants')?.value) || 0),
             prixTotal,
             petitdej: petitdejCheck?.checked ? parseInt(petitdejNb?.value || 2) : 0,
             animal: animalCheck?.checked || false,
@@ -1436,7 +1459,10 @@
             ville: document.getElementById('ville').value,
             code_postal: document.getElementById('code_postal').value,
             pays: document.getElementById('pays').value,
-            message: document.getElementById('message').value
+            message: [
+                window.currentReservation.enfants > 0 ? `Dont ${window.currentReservation.enfants} enfant(s) de moins de 18 ans.` : '',
+                document.getElementById('message').value
+            ].filter(Boolean).join(' ')
         };
         
         try {
