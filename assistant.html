@@ -316,9 +316,9 @@
         content: text
       });
       
-      // Garder seulement les 10 derniers messages
-      if (conversationHistory.length > 10) {
-        conversationHistory = conversationHistory.slice(-10);
+      // Garder seulement les 20 derniers messages
+      if (conversationHistory.length > 20) {
+        conversationHistory = conversationHistory.slice(-20);
       }
     }
 
@@ -340,8 +340,9 @@
       let html = div.innerHTML;
       
       // Transformer les URLs en liens cliquables
-      const urlRegex = /(https?:\/\/[^\s]+)/g;
-      html = html.replace(urlRegex, '<a href="$1" target="_blank" style="color: #667eea; text-decoration: underline;">$1</a>');
+      const urlRegex = /\[([^\]\n]+)\]\((https?:\/\/[^\s()<>"']+)\)|(https?:\/\/[^\s()<>"']+)/g;
+      html = html.replace(urlRegex, (m, label, lien, url) => `<a href="${lien || url}" target="_blank" style="color: #667eea; text-decoration: underline;">${label || url}</a>`);
+      html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
       
       // Transformer les numéros de téléphone en liens cliquables
       const phoneRegex = /(\+?\d[\d\s]{8,})/g;
@@ -398,7 +399,7 @@
           },
           body: JSON.stringify({ 
             message, 
-            history: conversationHistory.slice(-6), // Envoyer les 6 derniers messages
+            history: conversationHistory.slice(-20), // Envoyer les 20 derniers messages
             source: 'website-chatbot', 
             timestamp: new Date().toISOString() 
           })
