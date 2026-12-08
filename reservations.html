@@ -863,11 +863,11 @@
     // Grilles tarifaires
     // ⚠️ Studio : les clés doivent être IDENTIQUES aux "value" des <option> du select
     // Nuit au tarif haut ? (iso = date du soir d'arrivée, AAAA-MM-JJ)
-    // Vendredi, samedi, dimanche ; juin à septembre ; vacances scolaires zone A ; jours fériés ; lundi de pont.
+    // Vendredi, samedi, dimanche ; juin à septembre ; vacances scolaires (zones A, B et C réunies) ; jours fériés et leur veille.
     // À compléter chaque année : [premier soir, jour de reprise des cours]
-    const VACANCES_ZONE_A = [
-        ['2026-12-19', '2027-01-04'], ['2027-02-13', '2027-03-01'], ['2027-04-10', '2027-04-26'],
-        ['2027-10-23', '2027-11-08'], ['2027-12-18', '2028-01-03'], ['2028-02-19', '2028-03-06'], ['2028-04-22', '2028-05-09']
+    const VACANCES = [
+        ['2026-12-19', '2027-01-04'], ['2027-02-06', '2027-03-08'], ['2027-04-03', '2027-05-03'],
+        ['2027-10-23', '2027-11-08'], ['2027-12-18', '2028-01-03'], ['2028-02-05', '2028-03-06'], ['2028-04-08', '2028-05-09']
     ];
     function estFerie(iso) {
         if (['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].includes(iso.slice(5))) return true;
@@ -882,8 +882,8 @@
     function nuitHaute(iso) {
         const t = Date.parse(iso + 'T00:00:00Z'), jour = new Date(t).getUTCDay(), mois = +iso.slice(5, 7);
         if (jour === 5 || jour === 6 || jour === 0 || (mois >= 6 && mois <= 9)) return true;
-        if (VACANCES_ZONE_A.some(([d, f]) => iso >= d && iso < f) || estFerie(iso)) return true;
-        return jour === 1 && estFerie(new Date(t + 86400000).toISOString().slice(0, 10));
+        if (VACANCES.some(([d, f]) => iso >= d && iso < f) || estFerie(iso)) return true;
+        return estFerie(new Date(t + 86400000).toISOString().slice(0, 10));
     }
 
     const PRIX = {
