@@ -483,7 +483,7 @@
                     <label>Number of people</label>
                     <select class="nb-personnes">
                         <option value="">Select...</option>
-                        <option value="2">2 people (1 bed 180cm)</option>
+                        <option value="2">1-2 people (1 bed 180cm)</option>
                         <option value="4">3-4 people (1 bed 180cm + 1 bed 140cm)</option>
                         <option value="5">5 people (+extra bed)</option>
                     </select>
@@ -500,7 +500,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-animal" id="tour-animal" value="10">
-                        <label for="tour-animal">Pet fee (€10)</label>
+                        <label for="tour-animal">Pet fee (€10/night)</label>
                     </div>
                     
                     <div class="checkbox-group">
@@ -563,7 +563,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-animal" id="drome-animal" value="10">
-                        <label for="drome-animal">Pet fee (€10)</label>
+                        <label for="drome-animal">Pet fee (€10/night)</label>
                     </div>
                     
                     <div class="checkbox-group">
@@ -626,7 +626,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-animal" id="duchesse-animal" value="10">
-                        <label for="duchesse-animal">Pet fee (€10)</label>
+                        <label for="duchesse-animal">Pet fee (€10/night)</label>
                     </div>
                     
                     <div class="checkbox-group">
@@ -673,9 +673,13 @@
                     <label>Setup</label>
                     <select class="nb-personnes">
                         <option value="">Select...</option>
-                        <option value="1-120">1 person (bed 120cm)</option>
-                        <option value="2-140">1-2 people (bed 140cm)</option>
-                        <option value="3-combo">3 people (bed 120cm + bed 140cm)</option>
+                        <option value="1-160">1 person (bed 160cm)</option>
+                        <option value="2-160">2 people (bed 160cm)</option>
+                        <option value="2-160-120">2 people (beds 160+120cm)</option>
+                        <option value="3-160-120">3 people (beds 160+120cm)</option>
+                        <option value="3-160-140">3 people (beds 160+140cm)</option>
+                        <option value="4-160-140">4 people (beds 160+140cm)</option>
+                        <option value="5-160-140-120">5 people (beds 160+140+120cm)</option>
                     </select>
                 </div>
                 
@@ -690,7 +694,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-animal" id="studio-animal" value="10">
-                        <label for="studio-animal">Pet fee (€10)</label>
+                        <label for="studio-animal">Pet fee (€10/night)</label>
                     </div>
                     
                     <div class="checkbox-group">
@@ -804,7 +808,7 @@
     const PRIX = {
         tour: {
             2: { semaine: 85, weekend: 89 },
-            4: { semaine: 105, weekend: 109 },
+            4: { semaine: 125, weekend: 129 },
             5: { couchageSupp: 30 }
         },
         drome: {
@@ -812,13 +816,17 @@
             3: { couchageSupp: 30 }
         },
         duchesse: {
-            2: { semaine: 65, weekend: 69 },
+            2: { semaine: 69, weekend: 72 },
             3: { couchageSupp: 30 }
         },
         studio: {
-            '1-120': { semaine: 95, weekend: 99 },
-            '2-140': { semaine: 105, weekend: 109 },
-            '3-combo': { semaine: 125, weekend: 129 }
+            '1-160': { semaine: 95, weekend: 99 },
+            '2-160': { semaine: 95, weekend: 99 },
+            '2-160-120': { semaine: 125, weekend: 129 },
+            '3-160-120': { semaine: 125, weekend: 129 },
+            '3-160-140': { semaine: 135, weekend: 139 },
+            '4-160-140': { semaine: 135, weekend: 139 },
+            '5-160-140-120': { semaine: 155, weekend: 159 }
         }
     };
     
@@ -911,7 +919,7 @@
                     const optionValue = nbPersonnesSelect.options[i].value;
                     if (optionValue === personnesParam || 
                         optionValue.startsWith(personnesParam) || 
-                        optionValue.includes(personnesParam)) {
+                        optionValue.startsWith(personnesParam + '-')) {
                         nbPersonnesSelect.selectedIndex = i;
                         break;
                     }
@@ -1062,7 +1070,7 @@
                             const optionValue = nbPersonnesSelect.options[i].value;
                             if (optionValue === personnesParam || 
                                 optionValue.startsWith(personnesParam) || 
-                                optionValue.includes(personnesParam)) {
+                                optionValue.startsWith(personnesParam + '-')) {
                                 nbPersonnesSelect.selectedIndex = i;
                                 break;
                             }
@@ -1203,16 +1211,16 @@
             return;
         }
         
-        // Déterminer si weekend (vendredi/samedi) ou vacances d'été (juillet-août)
+        // Déterminer si weekend (vendredi/samedi) ou haute saison (1er juin - 30 septembre)
         let nbWeekend = 0;
         let nbSemaine = 0;
         
-        for (let d = new Date(dateArrivee); d < dateDepart; d.setDate(d.getDate() + 1)) {
-            const day = d.getDay();
-            const month = d.getMonth();
+        for (let d = new Date(dateArrivee); d < dateDepart; d.setUTCDate(d.getUTCDate() + 1)) {
+            const day = d.getUTCDay();
+            const month = d.getUTCMonth();
             
-            // Weekend = vendredi/samedi OU juillet/août
-            if (day === 5 || day === 6 || month === 6 || month === 7) {
+            // Weekend = vendredi/samedi OU juin à septembre
+            if (day === 5 || day === 6 || (month >= 5 && month <= 8)) {
                 nbWeekend++;
             } else {
                 nbSemaine++;
@@ -1233,10 +1241,9 @@
             
             details.push(detailNuits);
         } else if (grille.couchageSupp) {
-            const basePrice = logement === 'tour' ? (nbWeekend > nbSemaine ? 109 : 105) : 
-                              logement === 'drome' ? (nbWeekend > nbSemaine ? 79 : 75) :
-                              (nbWeekend > nbSemaine ? 69 : 65);
-            prixTotal += (nbNuits * basePrice) + (nbNuits * grille.couchageSupp);
+            // Grille de base de la chambre, plus le couchage supplémentaire
+            const base = PRIX[logement][logement === 'tour' ? 4 : 2];
+            prixTotal += (nbSemaine * base.semaine) + (nbWeekend * base.weekend) + (nbNuits * grille.couchageSupp);
             details.push(`${nbNuits} night${nbNuits > 1 ? 's' : ''} + extra bed`);
         }
         
@@ -1257,8 +1264,8 @@
         
         const animalCheck = card.querySelector('.opt-animal');
         if (animalCheck && animalCheck.checked) {
-            prixTotal += 10;
-            details.push('Pet fee: 10€');
+            prixTotal += 10 * nbNuits;
+            details.push(`Pet fee: ${10 * nbNuits}€`);
         }
         
         const repasCheck = card.querySelector('.opt-repas-check');
