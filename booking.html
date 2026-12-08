@@ -494,7 +494,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-petitdej-check" id="tour-petitdej">
-                        <label for="tour-petitdej">Breakfast (€10/person)</label>
+                        <label for="tour-petitdej">Breakfast (€10/person/night) – guests</label>
                         <input type="number" class="opt-petitdej-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
                     </div>
                     
@@ -505,13 +505,13 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-repas-check" id="tour-repas">
-                        <label for="tour-repas">Host meal (€27/person)</label>
+                        <label for="tour-repas">Host meal (€27/person/night) – guests</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
                     </div>
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-bebe" id="tour-bebe" value="20">
-                        <label for="tour-bebe">Baby crib (€20)</label>
+                        <label for="tour-bebe">Baby crib (€20/stay)</label>
                     </div>
                 </div>
                 
@@ -557,7 +557,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-petitdej-check" id="drome-petitdej">
-                        <label for="drome-petitdej">Breakfast (€10/person)</label>
+                        <label for="drome-petitdej">Breakfast (€10/person/night) – guests</label>
                         <input type="number" class="opt-petitdej-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
                     </div>
                     
@@ -568,13 +568,13 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-repas-check" id="drome-repas">
-                        <label for="drome-repas">Host meal (€27/person)</label>
+                        <label for="drome-repas">Host meal (€27/person/night) – guests</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
                     </div>
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-bebe" id="drome-bebe" value="20">
-                        <label for="drome-bebe">Baby crib (€20)</label>
+                        <label for="drome-bebe">Baby crib (€20/stay)</label>
                     </div>
                 </div>
                 
@@ -620,7 +620,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-petitdej-check" id="duchesse-petitdej">
-                        <label for="duchesse-petitdej">Breakfast (€10/person)</label>
+                        <label for="duchesse-petitdej">Breakfast (€10/person/night) – guests</label>
                         <input type="number" class="opt-petitdej-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
                     </div>
                     
@@ -631,13 +631,13 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-repas-check" id="duchesse-repas">
-                        <label for="duchesse-repas">Host meal (€27/person)</label>
+                        <label for="duchesse-repas">Host meal (€27/person/night) – guests</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
                     </div>
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-bebe" id="duchesse-bebe" value="20">
-                        <label for="duchesse-bebe">Baby crib (€20)</label>
+                        <label for="duchesse-bebe">Baby crib (€20/stay)</label>
                     </div>
                 </div>
                 
@@ -688,7 +688,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-petitdej-check" id="studio-petitdej">
-                        <label for="studio-petitdej">Breakfast (€10/person)</label>
+                        <label for="studio-petitdej">Breakfast (€10/person/night) – guests</label>
                         <input type="number" class="opt-petitdej-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
                     </div>
                     
@@ -699,13 +699,13 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-repas-check" id="studio-repas">
-                        <label for="studio-repas">Host meal (€27/person)</label>
+                        <label for="studio-repas">Host meal (€27/person/night) – guests</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
                     </div>
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-bebe" id="studio-bebe" value="20">
-                        <label for="studio-bebe">Baby crib (€20)</label>
+                        <label for="studio-bebe">Baby crib (€20/stay)</label>
                     </div>
                 </div>
                 
@@ -996,6 +996,7 @@
             if (petitdejCheck && petitdejNb) {
                 petitdejCheck.addEventListener('change', function() {
                     if (!this.checked) petitdejNb.value = 0;
+                    else if (!(parseInt(petitdejNb.value) > 0)) petitdejNb.value = parseInt(card.querySelector('.nb-personnes').value) || 2;
                     calculatePrice(card, logement);
                 });
                 petitdejNb.addEventListener('input', function() {
@@ -1007,6 +1008,7 @@
             if (repasCheck && repasNb) {
                 repasCheck.addEventListener('change', function() {
                     if (!this.checked) repasNb.value = 0;
+                    else if (!(parseInt(repasNb.value) > 0)) repasNb.value = parseInt(card.querySelector('.nb-personnes').value) || 2;
                     calculatePrice(card, logement);
                 });
                 repasNb.addEventListener('input', function() {
@@ -1277,9 +1279,9 @@
         const petitdejNb = card.querySelector('.opt-petitdej-nb');
         if (petitdejCheck && petitdejCheck.checked) {
             const nb = parseInt(petitdejNb?.value || nbPersonnes);
-            const prixPetitDej = nb * 10;
+            const prixPetitDej = nb * 10 * nbNuits;
             prixTotal += prixPetitDej;
-            details.push(`${nb} breakfast: ${prixPetitDej}€`);
+            details.push(`Breakfast ${nb} guest${nb > 1 ? 's' : ''} × ${nbNuits} night${nbNuits > 1 ? 's' : ''}: ${prixPetitDej}€`);
         }
         
         const animalCheck = card.querySelector('.opt-animal');
@@ -1292,9 +1294,9 @@
         const repasNb = card.querySelector('.opt-repas-nb');
         if (repasCheck && repasCheck.checked) {
             const nb = parseInt(repasNb?.value || nbPersonnes);
-            const prixRepas = nb * 27;
+            const prixRepas = nb * 27 * nbNuits;
             prixTotal += prixRepas;
-            details.push(`${nb} meals: ${prixRepas}€`);
+            details.push(`Host meal ${nb} guest${nb > 1 ? 's' : ''} × ${nbNuits} night${nbNuits > 1 ? 's' : ''}: ${prixRepas}€`);
         }
         
         const bebeCheck = card.querySelector('.opt-bebe');
