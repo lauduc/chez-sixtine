@@ -186,6 +186,15 @@
             gap: 10px;
         }
         
+        .repas-enfants {
+            padding-left: 33px;
+        }
+        
+        /* Visible seulement si le repas est coché */
+        .checkbox-group:has(.opt-repas-check:not(:checked)) + .repas-enfants {
+            display: none;
+        }
+        
         .checkbox-group input[type="checkbox"] {
             width: 18px;
             height: 18px;
@@ -513,6 +522,10 @@
                         <label for="tour-repas">Host meal (€27/person/night) – guests</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
                     </div>
+                    <div class="checkbox-group repas-enfants">
+                        <label>Including children up to 10 (€20/night)</label>
+                        <input type="number" class="opt-repas-enfants" min="0" max="10" value="0" style="width: 70px;">
+                    </div>
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-bebe" id="tour-bebe" value="20">
@@ -581,6 +594,10 @@
                         <label for="drome-repas">Host meal (€27/person/night) – guests</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
                     </div>
+                    <div class="checkbox-group repas-enfants">
+                        <label>Including children up to 10 (€20/night)</label>
+                        <input type="number" class="opt-repas-enfants" min="0" max="10" value="0" style="width: 70px;">
+                    </div>
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-bebe" id="drome-bebe" value="20">
@@ -648,6 +665,10 @@
                         <input type="checkbox" class="opt-repas-check" id="duchesse-repas">
                         <label for="duchesse-repas">Host meal (€27/person/night) – guests</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
+                    </div>
+                    <div class="checkbox-group repas-enfants">
+                        <label>Including children up to 10 (€20/night)</label>
+                        <input type="number" class="opt-repas-enfants" min="0" max="10" value="0" style="width: 70px;">
                     </div>
                     
                     <div class="checkbox-group">
@@ -721,6 +742,10 @@
                         <input type="checkbox" class="opt-repas-check" id="studio-repas">
                         <label for="studio-repas">Host meal (€27/person/night) – guests</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Qty" style="width: 70px;">
+                    </div>
+                    <div class="checkbox-group repas-enfants">
+                        <label>Including children up to 10 (€20/night)</label>
+                        <input type="number" class="opt-repas-enfants" min="0" max="10" value="0" style="width: 70px;">
                     </div>
                     
                     <div class="checkbox-group">
@@ -832,6 +857,10 @@
         ['2026-12-19', '2027-01-04'], ['2027-02-06', '2027-03-08'], ['2027-04-03', '2027-05-03'],
         ['2027-10-23', '2027-11-08'], ['2027-12-18', '2028-01-03'], ['2028-02-05', '2028-03-06'], ['2028-04-08', '2028-05-09']
     ];
+    // Enfants jusqu'à 10 ans au repas d'hôtes (tarif 20€), jamais plus que le nombre de repas
+    function repasEnfants(card, nbRepas) {
+        return Math.min(nbRepas || 0, Math.max(0, parseInt(card.querySelector('.opt-repas-enfants')?.value) || 0));
+    }
     function estFerie(iso) {
         if (['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].includes(iso.slice(5))) return true;
         const y = +iso.slice(0, 4), a = y % 19, b = Math.floor(y / 100), c = y % 100;
@@ -1000,7 +1029,7 @@
             }
             
             // Calculer prix à chaque changement
-            card.querySelectorAll('.date-arrivee, .date-depart, .nb-personnes, .nb-enfants').forEach(el => {
+            card.querySelectorAll('.date-arrivee, .date-depart, .nb-personnes, .nb-enfants, .opt-repas-enfants').forEach(el => {
                 el.addEventListener('change', () => calculatePrice(card, logement));
                 el.addEventListener('input', () => calculatePrice(card, logement));
             });
@@ -1027,7 +1056,7 @@
             
             if (repasCheck && repasNb) {
                 repasCheck.addEventListener('change', function() {
-                    if (!this.checked) repasNb.value = 0;
+                    if (!this.checked) { repasNb.value = 0; card.querySelector('.opt-repas-enfants').value = 0; }
                     else if (!(parseInt(repasNb.value) > 0)) repasNb.value = parseInt(card.querySelector('.nb-personnes').value) || 2;
                     calculatePrice(card, logement);
                 });
@@ -1316,9 +1345,10 @@
         const repasNb = card.querySelector('.opt-repas-nb');
         if (repasCheck && repasCheck.checked) {
             const nb = parseInt(repasNb?.value || nbPersonnes);
-            const prixRepas = nb * 27 * nbNuits;
+            const enfantsRepas = repasEnfants(card, nb);
+            const prixRepas = ((nb - enfantsRepas) * 27 + enfantsRepas * 20) * nbNuits;
             prixTotal += prixRepas;
-            details.push(`Host meal ${nb} guest${nb > 1 ? 's' : ''} × ${nbNuits} night${nbNuits > 1 ? 's' : ''}: ${prixRepas}€`);
+            details.push(`Host meal ${nb} guest${nb > 1 ? 's' : ''}${enfantsRepas ? ` incl. ${enfantsRepas} child${enfantsRepas > 1 ? 'ren' : ''}` : ''} × ${nbNuits} night${nbNuits > 1 ? 's' : ''}: ${prixRepas}€`);
         }
         
         const bebeCheck = card.querySelector('.opt-bebe');
@@ -1403,6 +1433,7 @@
             petitdej: petitdejCheck?.checked ? parseInt(petitdejNb?.value || 2) : 0,
             animal: animalCheck?.checked || false,
             repas: repasCheck?.checked ? parseInt(repasNb?.value || 2) : 0,
+            repasEnfants: repasCheck?.checked ? repasEnfants(card, parseInt(repasNb?.value || 2)) : 0,
             bebe: bebeCheck?.checked || false
         };
         
@@ -1461,6 +1492,7 @@
             pays: document.getElementById('pays').value,
             message: [
                 window.currentReservation.enfants > 0 ? `Dont ${window.currentReservation.enfants} enfant(s) de moins de 18 ans.` : '',
+                window.currentReservation.repasEnfants > 0 ? `Repas d'hôtes : dont ${window.currentReservation.repasEnfants} enfant(s) jusqu'à 10 ans (20€).` : '',
                 document.getElementById('message').value
             ].filter(Boolean).join(' ')
         };
