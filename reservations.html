@@ -522,7 +522,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-repas-check" id="tour-repas">
-                        <label for="tour-repas">Repas d'hôtes / Host meal (27€/pers/nuit) – nb de pers.</label>
+                        <label for="tour-repas">Repas d'hôtes / Host meal (27€/pers/nuit, 29€ dès le 30/04/2027) – nb de pers.</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Nb" style="width: 70px;">
                     </div>
                     <div class="checkbox-group repas-enfants">
@@ -609,7 +609,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-repas-check" id="drome-repas">
-                        <label for="drome-repas">Repas d'hôtes / Host meal (27€/pers/nuit) – nb de pers.</label>
+                        <label for="drome-repas">Repas d'hôtes / Host meal (27€/pers/nuit, 29€ dès le 30/04/2027) – nb de pers.</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Nb" style="width: 70px;">
                     </div>
                     <div class="checkbox-group repas-enfants">
@@ -696,7 +696,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-repas-check" id="duchesse-repas">
-                        <label for="duchesse-repas">Repas d'hôtes / Host meal (27€/pers/nuit) – nb de pers.</label>
+                        <label for="duchesse-repas">Repas d'hôtes / Host meal (27€/pers/nuit, 29€ dès le 30/04/2027) – nb de pers.</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Nb" style="width: 70px;">
                     </div>
                     <div class="checkbox-group repas-enfants">
@@ -787,7 +787,7 @@
                     
                     <div class="checkbox-group">
                         <input type="checkbox" class="opt-repas-check" id="studio-repas">
-                        <label for="studio-repas">Repas d'hôtes / Host meal (27€/pers/nuit) – nb de pers.</label>
+                        <label for="studio-repas">Repas d'hôtes / Host meal (27€/pers/nuit, 29€ dès le 30/04/2027) – nb de pers.</label>
                         <input type="number" class="opt-repas-nb" min="0" max="10" value="0" placeholder="Nb" style="width: 70px;">
                     </div>
                     <div class="checkbox-group repas-enfants">
@@ -918,6 +918,10 @@
         ['2026-12-19', '2027-01-04'], ['2027-02-06', '2027-03-08'], ['2027-04-03', '2027-05-03'],
         ['2027-10-23', '2027-11-08'], ['2027-12-18', '2028-01-03'], ['2028-02-05', '2028-03-06'], ['2028-04-08', '2028-05-09']
     ];
+    // Repas d'hôtes adulte : 27€, puis 29€ pour les dîners à partir du 30 avril 2027
+    function prixRepasAdulte(iso) {
+        return iso >= '2027-04-30' ? 29 : 27;
+    }
     // Enfants jusqu'à 10 ans au repas d'hôtes (tarif 20€), jamais plus que le nombre de repas
     function repasEnfants(card, nbRepas) {
         return Math.min(nbRepas || 0, Math.max(0, parseInt(card.querySelector('.opt-repas-enfants')?.value) || 0));
@@ -1470,7 +1474,10 @@
         if (repasCheck && repasCheck.checked) {
             const nb = parseInt(repasNb?.value || nbPersonnes);
             const enfantsRepas = repasEnfants(card, nb);
-            const prixRepas = ((nb - enfantsRepas) * 27 + enfantsRepas * 20) * nbNuits;
+            let prixRepas = enfantsRepas * 20 * nbNuits;
+            for (let d = new Date(dateArrivee); d < dateDepart; d.setUTCDate(d.getUTCDate() + 1)) {
+                prixRepas += (nb - enfantsRepas) * prixRepasAdulte(d.toISOString().slice(0, 10));
+            }
             prixTotal += prixRepas;
             details.push(`Repas ${nb} pers.${enfantsRepas ? ` dont ${enfantsRepas} enfant${enfantsRepas > 1 ? 's' : ''}` : ''} × ${nbNuits} soir${nbNuits > 1 ? 's' : ''}: ${prixRepas}€`);
         }
