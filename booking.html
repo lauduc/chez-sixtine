@@ -1434,7 +1434,7 @@
             <strong>Accommodation:</strong> ${logementNames[logement]}<br>
             <strong>From:</strong> ${new Date(arrivee).toLocaleDateString('fr-FR')} 
             <strong>to:</strong> ${new Date(depart).toLocaleDateString('fr-FR')}<br>
-            <strong>People:</strong> ${nbPersonnesSelect}<br>
+            <strong>People:</strong> ${parseInt(nbPersonnesSelect)}<br>
             <strong>Total price:</strong> ${prixTotal}
         `;
         
@@ -1442,7 +1442,8 @@
             logement,
             arrivee,
             depart,
-            nbPersonnes: nbPersonnesSelect,
+            nbPersonnes: String(parseInt(nbPersonnesSelect)),
+            lits: nbPersonnesSelect.split('-').slice(1), // Studio : '2-160-120' = 2 personnes, lits de 160 et 120 cm
             enfants: Math.max(0, parseInt(card.querySelector('.nb-enfants')?.value) || 0),
             prixTotal,
             petitdej: petitdejCheck?.checked ? parseInt(petitdejNb?.value || 2) : 0,
@@ -1506,6 +1507,7 @@
             code_postal: document.getElementById('code_postal').value,
             pays: document.getElementById('pays').value,
             message: [
+                window.currentReservation.lits.length ? `Couchage choisi : ${window.currentReservation.lits.length > 1 ? 'lits' : 'lit'} ${window.currentReservation.lits.join(' + ')} cm.` : '',
                 window.currentReservation.enfants > 0 ? `Dont ${window.currentReservation.enfants} enfant(s) de moins de 18 ans.` : '',
                 window.currentReservation.repasEnfants > 0 ? `Repas d'hôtes : dont ${window.currentReservation.repasEnfants} enfant(s) jusqu'à 10 ans (20€).` : '',
                 document.getElementById('message').value
